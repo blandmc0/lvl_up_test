@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Level Up</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: #101015; color: white; font: 16px system-ui, sans-serif; }
+    main { position: relative; width: min(100vw, 56.25dvh); aspect-ratio: 9 / 16; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    p { position: absolute; inset: 0; margin: 0; padding: 1rem; text-align: center; align-content: center; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <canvas id="scene" aria-label="Интерактивная анимация Level Up"></canvas>
+    <p id="status" role="status">Загрузка анимации…</p>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@rive-app/webgl2@2.55.1/rive.js"></script>
+  <script>
+    const canvas = document.getElementById('scene');
+    const status = document.getElementById('status');
+
+    if (!window.rive) {
+      status.textContent = 'Не удалось загрузить проигрыватель Rive.';
+    } else {
+      const resize = () => player.resizeDrawingSurfaceToCanvas();
+      const player = new rive.Rive({
+        src: './levelup-rive.riv',
+        canvas,
+        artboard: 'Level Up',
+        stateMachines: 'Level Up Preview',
+        autoplay: true,
+        autoBind: true,
+        layout: new rive.Layout({ fit: rive.Fit.Contain, alignment: rive.Alignment.Center }),
+        onLoad: () => {
+          resize();
+          new ResizeObserver(resize).observe(canvas);
+          status.hidden = true;
+        },
+        onLoadError: () => {
+          status.textContent = 'Не удалось открыть Level Up. Обновите страницу или попробуйте другой браузер с WebGL2.';
+        }
+      });
+    }
+  </script>
+</body>
+</html>
